@@ -1,6 +1,6 @@
 # Currency Conversion API
 
-A small Laravel API that converts a USD installment amount to a requested ISO 4217 currency. It is designed to be called from a Landbot Webhook block.
+A small Laravel API that converts a USD installment amount to a requested ISO 4217 currency.
 
 ## Requirements
 
@@ -77,17 +77,14 @@ Error response:
 
 The endpoint accepts positive amounts up to `1000000`. Currency codes are normalized to uppercase and must contain exactly three letters. The Philippine peso code is `PHP`, not `PHL`.
 
-The full contract is in [`docs/openapi.yaml`](docs/openapi.yaml).
-
 ## Landbot flow
 
-1. Ask for the USD installment amount and save it as `amount`.
+1. Greet the customer, ask for the USD installment amount, and save it as `amount`.
 2. Ask for the target currency and save its ISO code as `currency`.
-3. Add a Webhook block with method `GET` and the public `/convert` URL.
-4. Add `amount` and `currency` as query parameters using the two Landbot variables.
-5. Save `data.converted_amount`, `data.target_currency`, and `data.exchange_rate` from the response.
-6. Show the converted amount and rate in the final message.
-7. Route non-success responses to a short retry message.
+3. Add a `GET` Webhook block for the public `/convert` URL with `amount` and `currency` as query parameters.
+4. Save `data.converted_amount`, `data.target_currency`, and `data.exchange_rate` from the response.
+5. Show the converted amount and rate in the final message.
+6. Route non-success responses to a short retry message.
 
 A public HTTPS deployment is required before Landbot can call the API. No Landbot API key is needed for this flow.
 
@@ -100,7 +97,9 @@ A public HTTPS deployment is required before Landbot can call the API. No Landbo
 - Controllers only coordinate the use case and HTTP response.
 - Errors use one predictable JSON shape for Landbot branches.
 
-The application has no database, authentication, queue, or cache because none is required for the assessment. For production use, the next additions would be request authentication, rate limiting, short-lived exchange-rate caching, structured request IDs, provider latency and failure metrics, and secrets management.
+The service intentionally has no database, queue, or cache. Production additions would include request authentication, rate limiting, short-lived exchange-rate caching, structured request IDs, provider health metrics, and managed secrets.
+
+Success would be measured by conversion completion rate, errors by reason, p95 response time, and chatbot drop-off rate.
 
 ## Tests
 
