@@ -1,0 +1,9 @@
+.git
+.env
+.idea
+.phpunit.cache
+.phpunit.result.cache
+.vscode
+bootstrap/cache/*.php
+node_modules
+vendor
